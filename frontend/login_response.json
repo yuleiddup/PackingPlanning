@@ -1,0 +1,1 @@
+{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc1MTg1OTM3NH0.vHIJ6ZDHfZL-Kuxiv3WfTqm8tRe_Px8xp1hE0n8HZLk","token_type":"bearer","user":{"id":1,"username":"admin","email":"admin@test.com","full_name":"管理员","role":"admin","status":"active","created_at":"2025-07-07T10:56:34","updated_at":"2025-07-07T10:56:34"}}

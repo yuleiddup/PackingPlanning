@@ -1,0 +1,139 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ===== Virtual Environment =====
+backend/venv/
+venv/
+.venv/
+
+# ===== Environment & Secrets =====
+backend/.env
+.env
+.env.local
+.env.production
+
+# ===== Node.js =====
+frontend/node_modules/
+node_modules/
+frontend/dist/
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ===== Logs =====
+backend/logs/
+logs/
+*.log
+
+# ===== Uploads =====
+backend/uploads/
+
+# ===== OS Files =====
+.DS_Store
+Thumbs.db
+nul
+
+# ===== Claude / AI Tool Local Config =====
+.claude/
+
+# ===== Business Data Files (not source code) =====
+*.xls
+*.xlsx
+*.docx
+*.pdf
+
+# ===== Temporary / One-off Scripts =====
+fix_*.py
+add_*.py
+debug_*.py
+test_*.py
+analyze_*.py
+update_*.py
+debug-api.js
+test_fix.html
+test_packaging_api.html
+debug_packaging_api.html
+path.txt
+fix_enum_output.txt
+
+# ===== Development Process Notes (not project docs) =====
+# These are AI-generated fix summaries and debug notes, not project documentation
+FIX_*.md
+FINAL_*.md
+PHASE*.md
+PLAN_C_*.md
+TESTING_*.md
+TEST_*.md
+RENUMBER*.md
+COMPLETE_*.md
+CONTAINER_*.md
+DELETE_*.md
+PENDING_*.md
+PERFORMANCE_*.md
+MATERIAL_DELETE_FIX.md
+IMPLEMENTATION_*.md
+FEATURE_GUIDE.md
+CONVERSATION_RECORD.md
+WORK_CONTINUATION_SUMMARY.md
+QUICK_SUMMARY.md
+QUICK_START.md
+CODE_SUMMARY.md
+TROUBLESHOOTING_*.md
+START_BACKEND.bat
+START_FRONTEND.bat
+admin_permissions_debug.md
+comprehensive_fixes_summary.md
+final_fixes_summary.md
+debugging_guide.md
+debug_api_test.md
+recycle_bin_fixes.md
+version_history_test.md
+test_fixes.md
+openapi.json
+
+# ===== Chinese Development Notes (process docs, not project docs) =====
+25.07.30 *.md
+下拉框问题解决.md
+修复总结.md
+后端服务器配置完成报告.md
+图标错误修复.md
+实现总结.md
+容器CRUD问题修复指南.md
+快速测试指南.md
+测试指南.md
+测试文档_Excel导出增强功能.md
+物料定位交互改进.md
+物料定位功能修复指南.md
+环境搭建完成报告.md
+用户界面优化修复报告.md
+界面展示优化修复报告.md
+箱件列表滚动跳转问题修复.md
+箱号编码功能完成总结.md
+箱号编码规则管理功能实现.md
+网页实现方案.md
+虚拟滚动vs原生滚动技术方案分析.md
+装箱方案bug修复总结.md
+装箱方案系统深度分析报告.md
+装箱清单系统需求.md
+详细需求文档.md
+问题修复报告.md
+项目物料对比与物料导出功能实现方案.md
+项目需求文档-2025年7月更新版.md
+Python+FastAPI技术要点.md
+PlanEditor_Functional_Specification.md
+AGENTS.md
+
+# ===== Other temp files =====
+test.py
+todo/

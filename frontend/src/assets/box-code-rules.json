@@ -1,0 +1,12 @@
+[
+  {
+    "prefix_code": "BS",
+    "rule_name": "辅材",
+    "rule_description": "辅材装箱规则（BS-大箱序号/大箱总数-小箱序号/小箱总数）",
+    "example": "BS-01/10-1/2",
+    "supports_count": true,
+    "default_sequence": 1,
+    "default_total": 10,
+    "default_count": 1
+  }
+]

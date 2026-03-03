@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>容器API测试</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>容器API测试</h1>
+    <div id="result"></div>
+    
+    <script>
+        async function testContainersAPI() {
+            const result = document.getElementById('result');
+            
+            try {
+                console.log('测试容器API...');
+                
+                // 测试获取容器列表
+                const response = await axios.get('http://localhost:8000/api/containers/', {
+                    params: { plan_id: 1 }
+                });
+                
+                console.log('容器API响应:', response);
+                result.innerHTML = '<h2>成功!</h2><pre>' + JSON.stringify(response.data, null, 2) + '</pre>';
+                
+            } catch (error) {
+                console.error('容器API错误:', error);
+                result.innerHTML = '<h2>错误!</h2><pre>' + JSON.stringify({
+                    message: error.message,
+                    status: error.response?.status,
+                    data: error.response?.data
+                }, null, 2) + '</pre>';
+            }
+        }
+        
+        // 页面加载后自动测试
+        window.addEventListener('load', testContainersAPI);
+    </script>
+</body>
+</html>

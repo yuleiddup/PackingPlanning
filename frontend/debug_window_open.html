@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>装箱方案编辑页面打开调试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .error {
+            color: red;
+            margin: 10px 0;
+        }
+        .success {
+            color: green;
+            margin: 10px 0;
+        }
+        .info {
+            color: blue;
+            margin: 10px 0;
+        }
+        #results {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>装箱方案编辑页面打开调试工具</h1>
+    
+    <div class="test-section">
+        <h2>1. 基础window.open测试</h2>
+        <p>测试浏览器是否阻止弹出窗口</p>
+        <button class="test-button" onclick="testBasicWindowOpen()">测试基础弹出窗口</button>
+        <button class="test-button" onclick="testWindowOpenWithBlank()">测试_blank打开</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 路由URL测试</h2>
+        <p>测试装箱方案编辑页面的路由URL是否可访问</p>
+        <button class="test-button" onclick="testRouteURL()">测试编辑页面URL</button>
+        <button class="test-button" onclick="testPopupRouteURL()">测试Popup路由URL</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 网络请求测试</h2>
+        <p>测试装箱方案API是否可访问</p>
+        <button class="test-button" onclick="testAPIAccess()">测试API访问</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. 浏览器兼容性检查</h2>
+        <p>检查浏览器支持情况</p>
+        <button class="test-button" onclick="checkBrowserSupport()">检查浏览器支持</button>
+    </div>
+    
+    <div id="results">
+        <h3>测试结果：</h3>
+        <p>点击上方按钮开始测试...</p>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            results.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+            console.log(`[${timestamp}] ${message}`);
+        }
+
+        function testBasicWindowOpen() {
+            log('开始测试基础window.open功能...');
+            try {
+                const newWindow = window.open('about:blank', '_blank', 'width=800,height=600');
+                if (newWindow) {
+                    log('✅ 基础window.open成功，新窗口已打开', 'success');
+                    newWindow.document.write('<h1>测试窗口</h1><p>window.open功能正常</p>');
+                    setTimeout(() => {
+                        if (!newWindow.closed) {
+                            newWindow.close();
+                            log('测试窗口已自动关闭', 'info');
+                        }
+                    }, 3000);
+                } else {
+                    log('❌ window.open被阻止，可能是浏览器阻止了弹出窗口', 'error');
+                }
+            } catch (error) {
+                log(`❌ window.open测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testWindowOpenWithBlank() {
+            log('开始测试_blank方式打开...');
+            try {
+                const testUrl = window.location.origin + '/test.html';
+                const newWindow = window.open(testUrl, '_blank');
+                if (newWindow) {
+                    log('✅ _blank方式打开成功', 'success');
+                } else {
+                    log('❌ _blank方式被阻止', 'error');
+                }
+            } catch (error) {
+                log(`❌ _blank测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testRouteURL() {
+            log('开始测试编辑页面路由...');
+            const testId = 1; // 假设使用ID为1的方案
+            const editUrl = `/packing-plans/${testId}/edit`;
+            const fullUrl = window.location.origin + editUrl;
+            
+            log(`测试URL: ${fullUrl}`);
+            
+            try {
+                const newWindow = window.open(editUrl, '_blank');
+                if (newWindow) {
+                    log('✅ 编辑页面路由打开成功', 'success');
+                } else {
+                    log('❌ 编辑页面路由被阻止', 'error');
+                }
+            } catch (error) {
+                log(`❌ 编辑页面路由测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testPopupRouteURL() {
+            log('开始测试Popup路由...');
+            const testId = 1;
+            const popupUrl = `/popup/packing-plans/${testId}/edit`;
+            const fullUrl = window.location.origin + popupUrl;
+            
+            log(`测试Popup URL: ${fullUrl}`);
+            
+            try {
+                const newWindow = window.open(popupUrl, '_blank');
+                if (newWindow) {
+                    log('✅ Popup路由打开成功', 'success');
+                } else {
+                    log('❌ Popup路由被阻止', 'error');
+                }
+            } catch (error) {
+                log(`❌ Popup路由测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAPIAccess() {
+            log('开始测试API访问...');
+            try {
+                const response = await fetch('/api/packing-plans');
+                if (response.ok) {
+                    log('✅ API访问成功', 'success');
+                    const data = await response.json();
+                    log(`API返回数据: ${JSON.stringify(data).substring(0, 100)}...`);
+                } else {
+                    log(`❌ API访问失败，状态码: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ API访问异常: ${error.message}`, 'error');
+            }
+        }
+
+        function checkBrowserSupport() {
+            log('开始检查浏览器支持...');
+            
+            // 检查基础功能
+            const features = {
+                'window.open': typeof window.open === 'function',
+                'fetch': typeof fetch === 'function',
+                'Promise': typeof Promise === 'function',
+                'localStorage': typeof localStorage === 'object',
+                'sessionStorage': typeof sessionStorage === 'object',
+                'History API': !!(window.history && window.history.pushState),
+                'ES6 支持': (() => {
+                    try {
+                        eval('const test = () => {}');
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                })()
+            };
+
+            log('浏览器支持情况:');
+            Object.entries(features).forEach(([feature, supported]) => {
+                log(`  ${feature}: ${supported ? '✅ 支持' : '❌ 不支持'}`, supported ? 'success' : 'error');
+            });
+
+            // 检查浏览器信息
+            log(`浏览器信息: ${navigator.userAgent}`);
+            
+            // 检查弹出窗口阻止设置
+            log('提示：如果window.open被阻止，请检查浏览器弹出窗口设置', 'info');
+        }
+
+        // 页面加载时自动检查基础环境
+        window.addEventListener('load', () => {
+            log('=== 装箱方案编辑页面调试工具已加载 ===');
+            log(`当前页面: ${window.location.href}`);
+            checkBrowserSupport();
+        });
+
+        // 监听弹出窗口被阻止的事件
+        window.addEventListener('beforeunload', () => {
+            log('页面即将卸载');
+        });
+    </script>
+</body>
+</html>

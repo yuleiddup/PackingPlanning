@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>简单测试</title>
+</head>
+<body>
+    <h1>简单HTML页面</h1>
+    <div id="app">
+        <h2>Vue将在这里渲染</h2>
+    </div>
+    <script type="module">
+        import { createApp } from 'vue'
+        
+        const App = {
+            template: '<h1>Vue正常工作!</h1>'
+        }
+        
+        createApp(App).mount('#app')
+    </script>
+</body>
+</html>

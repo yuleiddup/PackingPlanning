@@ -1,0 +1,119 @@
+
+======================================================================
+方案 7 的物料分配记录重复情况分析
+======================================================================
+
+2025-11-07 13:42:56,878 INFO sqlalchemy.engine.Engine SELECT DATABASE()
+2025-11-07 13:42:56,879 INFO sqlalchemy.engine.Engine [raw sql] ()
+2025-11-07 13:42:56,881 INFO sqlalchemy.engine.Engine SELECT @@sql_mode
+2025-11-07 13:42:56,881 INFO sqlalchemy.engine.Engine [raw sql] ()
+2025-11-07 13:42:56,882 INFO sqlalchemy.engine.Engine SELECT @@lower_case_table_names
+2025-11-07 13:42:56,882 INFO sqlalchemy.engine.Engine [raw sql] ()
+2025-11-07 13:42:56,884 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2025-11-07 13:42:56,965 INFO sqlalchemy.engine.Engine SELECT material_assignments.material_id, materials.material_code, count(material_assignments.id) AS total_assignments, sum(if(material_assignments.container_id IS NULL, %s, %s)) AS null_assignments, sum(if(material_assignments.container_id IS NOT NULL, %s, %s)) AS assigned_assignments 
+FROM material_assignments INNER JOIN materials ON material_assignments.material_id = materials.id 
+WHERE material_assignments.plan_id = %s GROUP BY material_assignments.material_id, materials.material_code
+2025-11-07 13:42:56,965 INFO sqlalchemy.engine.Engine [generated in 0.00036s] (1, 0, 1, 0, 7)
+[统计] 方案中涉及的不同物料数量: 325
+
+[发现问题] 存在 218 个物料有多条分配记录（冗余数据）
+
+序号     物料编号                 总记录数       未分配        已分配        问题                            
+------------------------------------------------------------------------------------------
+1      Q5.325.0817          2          1          1          既有已分配也有未分配                    
+2      14003583             2          1          1          既有已分配也有未分配                    
+3      Q5B772F552.001       3          1          2          2条已分配记录                       
+4      14000216             2          1          1          既有已分配也有未分配                    
+5      14000220             2          1          1          既有已分配也有未分配                    
+6      14007748             2          1          1          既有已分配也有未分配                    
+7      Q8A375F504           2          1          1          既有已分配也有未分配                    
+8      14007755             2          1          1          既有已分配也有未分配                    
+9      Q8B064F1996          2          1          1          既有已分配也有未分配                    
+10     14007753             2          1          1          既有已分配也有未分配                    
+11     14000105             2          1          1          既有已分配也有未分配                    
+12     14007801             2          1          1          既有已分配也有未分配                    
+13     14007752             2          1          1          既有已分配也有未分配                    
+14     14007741             2          1          1          既有已分配也有未分配                    
+15     14007746             2          1          1          既有已分配也有未分配                    
+16     14007788             2          1          1          既有已分配也有未分配                    
+17     Q8A375F507           2          1          1          既有已分配也有未分配                    
+18     Q8A375F506           2          1          1          既有已分配也有未分配                    
+19     14007760             2          1          1          既有已分配也有未分配                    
+20     Q8A868F509           2          1          1          既有已分配也有未分配                    
+21     Q5C671F8573          2          1          1          既有已分配也有未分配                    
+22     Q5C671F8574          2          1          1          既有已分配也有未分配                    
+23     Q5C671F8575          2          1          1          既有已分配也有未分配                    
+24     Q5C310F4930          2          1          1          既有已分配也有未分配                    
+25     Q5C310F4884          2          1          1          既有已分配也有未分配                    
+26     Q8B310F7411          2          1          1          既有已分配也有未分配                    
+27     19004512             2          1          1          既有已分配也有未分配                    
+28     19004513             2          1          1          既有已分配也有未分配                    
+29     19004350             2          1          1          既有已分配也有未分配                    
+30     Q8B064F2036          2          1          1          既有已分配也有未分配                    
+31     14000247             2          1          1          既有已分配也有未分配                    
+32     16000298             2          1          1          既有已分配也有未分配                    
+33     16004265             2          1          1          既有已分配也有未分配                    
+34     Q5.671.9446          2          1          1          既有已分配也有未分配                    
+35     Q8B143F1861          2          1          1          既有已分配也有未分配                    
+36     Q8B064F1985          2          1          1          既有已分配也有未分配                    
+37     Q8B064F1986          2          1          1          既有已分配也有未分配                    
+38     14000076             2          1          1          既有已分配也有未分配                    
+39     14007744             2          1          1          既有已分配也有未分配                    
+40     14007803             2          1          1          既有已分配也有未分配                    
+41     14000108             2          1          1          既有已分配也有未分配                    
+42     14000230             2          1          1          既有已分配也有未分配                    
+43     Q8.511.4845          2          1          1          既有已分配也有未分配                    
+44     Q8.511.4844          2          1          1          既有已分配也有未分配                    
+45     13001107             2          1          1          既有已分配也有未分配                    
+46     14000224             2          1          1          既有已分配也有未分配                    
+47     14000106             2          1          1          既有已分配也有未分配                    
+48     Q8.511.4869          2          1          1          既有已分配也有未分配                    
+49     Q8A511F3875.02       2          1          1          既有已分配也有未分配                    
+50     14221455             2          1          1          既有已分配也有未分配                    
+
+... 还有 168 个物料有重复记录（省略显示）
+
+======================================================================
+冗余数据统计：
+  - 有重复记录的物料数: 218 个
+  - 这些物料的总记录数: 444 条
+  - 应该保留的记录数: 218 条
+  - 冗余的记录数: 226 条
+======================================================================
+
+
+[详细分析] 第一个有冗余记录的物料：
+2025-11-07 13:42:56,980 INFO sqlalchemy.engine.Engine SELECT material_assignments.id, material_assignments.container_id, material_assignments.packed_quantity, material_assignments.assigned_at 
+FROM material_assignments 
+WHERE material_assignments.plan_id = %s AND material_assignments.material_id = %s ORDER BY material_assignments.assigned_at
+2025-11-07 13:42:56,981 INFO sqlalchemy.engine.Engine [generated in 0.00030s] (7, 808)
+物料编号: Q5.325.0817
+总记录数: 2
+
+记录ID       箱件ID            数量         分配时间                     
+----------------------------------------------------------------------
+3544       490             1          2025-10-22 08:43:32      
+3764       NULL(未分配)       1          2025-10-22 08:43:39      
+
+
+======================================================================
+问题原因分析：
+  删除箱件或分配关系时，可能产生了以下问题：
+  1. 删除箱件时，将分配记录的 container_id 设置为 NULL，而不是删除记录
+  2. 某些物料可能被多次导入，产生了重复的分配记录
+  3. 编辑过程中创建了临时记录，但没有清理
+
+建议的清理方案：
+  1. 对于同一物料的多条 container_id=NULL 记录，只保留1条
+  2. 对于已分配的记录，保持不变
+  3. 清理孤儿记录（material 已删除但 assignment 还在）
+======================================================================
+2025-11-07 13:42:56,982 INFO sqlalchemy.engine.Engine ROLLBACK
+Exception ignored in: <function Connection.__del__ at 0x000001EB04F58EA0>
+Traceback (most recent call last):
+  File "F:\pylearn\pythonProject1\PackingPlanning\backend\venv\Lib\site-packages\aiomysql\connection.py", line 1131, in __del__
+  File "F:\pylearn\pythonProject1\PackingPlanning\backend\venv\Lib\site-packages\aiomysql\connection.py", line 339, in close
+  File "F:\PYTHON312\Lib\asyncio\proactor_events.py", line 109, in close
+  File "F:\PYTHON312\Lib\asyncio\base_events.py", line 795, in call_soon
+  File "F:\PYTHON312\Lib\asyncio\base_events.py", line 541, in _check_closed
+RuntimeError: Event loop is closed

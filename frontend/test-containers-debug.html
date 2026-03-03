@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>容器API调试测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 200px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .success {
+            background: #28a745;
+        }
+        .danger {
+            background: #dc3545;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .success-result {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        .status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>容器API调试测试工具</h1>
+        
+        <!-- 登录部分 -->
+        <div class="section">
+            <h3>1. 用户登录</h3>
+            <div class="form-group">
+                <label>用户名:</label>
+                <input type="text" id="username" value="admin">
+            </div>
+            <div class="form-group">
+                <label>密码:</label>
+                <input type="password" id="password" value="admin123">
+            </div>
+            <button onclick="login()">登录</button>
+            <div id="loginResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 获取项目和装箱方案 -->
+        <div class="section">
+            <h3>2. 获取项目和装箱方案</h3>
+            <button onclick="getProjects()">获取项目列表</button>
+            <button onclick="getPlans()">获取装箱方案</button>
+            <div class="form-group">
+                <label>选择装箱方案:</label>
+                <select id="planSelect">
+                    <option value="">请先获取装箱方案</option>
+                </select>
+            </div>
+            <div id="projectResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 容器API测试 -->
+        <div class="section">
+            <h3>3. 容器API测试</h3>
+            <div class="form-group">
+                <label>方案ID (plan_id):</label>
+                <input type="number" id="planId" placeholder="输入方案ID">
+            </div>
+            
+            <button onclick="testGetContainers()">获取容器列表 (不带plan_id)</button>
+            <button onclick="testGetContainersWithPlanId()">获取容器列表 (带plan_id)</button>
+            <button onclick="testContainerDetails()">获取单个容器详情</button>
+            
+            <div id="containerResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 创建容器测试 -->
+        <div class="section">
+            <h3>4. 创建容器测试</h3>
+            <div class="form-group">
+                <label>容器编码:</label>
+                <input type="text" id="containerCode" placeholder="输入容器编码">
+            </div>
+            <div class="form-group">
+                <label>容器名称:</label>
+                <input type="text" id="containerName" placeholder="输入容器名称">
+            </div>
+            <div class="form-group">
+                <label>方案ID:</label>
+                <input type="number" id="createPlanId" placeholder="输入方案ID">
+            </div>
+            
+            <button onclick="testCreateContainer()">创建容器</button>
+            <div id="createResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 数据库查询测试 -->
+        <div class="section">
+            <h3>5. 数据库查询调试</h3>
+            <button onclick="checkDatabase()">检查数据库状态</button>
+            <button onclick="getAllContainers()">获取所有容器 (调试)</button>
+            <div id="dbResult" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = '';
+        const API_BASE = 'http://localhost:8000/api';
+
+        async function makeRequest(url, options = {}) {
+            const defaultHeaders = {
+                'Content-Type': 'application/json',
+            };
+            
+            if (authToken) {
+                defaultHeaders['Authorization'] = `Bearer ${authToken}`;
+            }
+            
+            const config = {
+                ...options,
+                headers: {
+                    ...defaultHeaders,
+                    ...options.headers
+                }
+            };
+            
+            console.log(`Making request to: ${url}`);
+            console.log('Request config:', config);
+            
+            try {
+                const response = await fetch(url, config);
+                const data = await response.json();
+                
+                console.log('Response status:', response.status);
+                console.log('Response data:', data);
+                
+                return { response, data };
+            } catch (error) {
+                console.error('Request failed:', error);
+                throw error;
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('loginResult');
+            
+            try {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = '正在登录...';
+                
+                const { response, data } = await makeRequest(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (response.ok && data.access_token) {
+                    authToken = data.access_token;
+                    resultDiv.className = 'result success-result';
+                    resultDiv.textContent = `登录成功！\nToken: ${authToken}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `登录失败: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `登录错误: ${error.message}`;
+            }
+        }
+
+        async function getProjects() {
+            const resultDiv = document.getElementById('projectResult');
+            
+            try {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = '正在获取项目列表...';
+                
+                const { response, data } = await makeRequest(`${API_BASE}/projects/`);
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success-result';
+                    resultDiv.textContent = `项目列表:\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `获取项目失败: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `获取项目错误: ${error.message}`;
+            }
+        }
+
+        async function getPlans() {
+            const resultDiv = document.getElementById('projectResult');
+            const planSelect = document.getElementById('planSelect');
+            
+            try {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = '正在获取装箱方案...';
+                
+                const { response, data } = await makeRequest(`${API_BASE}/packing-plans/`);
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success-result';
+                    resultDiv.textContent = `装箱方案列表:\n${JSON.stringify(data, null, 2)}`;
+                    
+                    // 填充下拉列表
+                    planSelect.innerHTML = '<option value="">请选择装箱方案</option>';
+                    if (data && Array.isArray(data)) {
+                        data.forEach(plan => {
+                            const option = document.createElement('option');
+                            option.value = plan.id;
+                            option.textContent = `${plan.name} (ID: ${plan.id})`;
+                            planSelect.appendChild(option);
+                        });
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `获取装箱方案失败: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `获取装箱方案错误: ${error.message}`;
+            }
+        }
+
+        async function testGetContainers() {
+            const resultDiv = document.getElementById('containerResult');
+            
+            try {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = '正在获取容器列表 (不带plan_id)...';
+                
+                const { response, data } = await makeRequest(`${API_BASE}/containers/`);
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success-result';
+                    resultDiv.textContent = `容器列表 (全部):\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `获取容器失败: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `获取容器错误: ${error.message}`;
+            }
+        }
+
+        async function testGetContainersWithPlanId() {
+            const planId = document.getElementById('planId').value || document.getElementById('planSelect').value;
+            const resultDiv = document.getElementById('containerResult');
+            
+            if (!planId) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '请输入或选择方案ID';
+                return;
+            }
+            
+            try {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = `正在获取容器列表 (plan_id=${planId})...`;
+                
+                const { response, data } = await makeRequest(`${API_BASE}/containers/?plan_id=${planId}`);
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success-result';
+                    resultDiv.textContent = `容器列表 (plan_id=${planId}):\n${JSON.stringify(data, null, 2)}`;
+                    
+                    if (Array.isArray(data) && data.length === 0) {
+                        resultDiv.textContent += '\n\n⚠️ 注意: 返回的容器列表为空，可能的原因:\n1. 该方案不存在\n2. 该方案没有关联的容器\n3. 数据库中没有对应的容器记录';
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `获取容器失败: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `获取容器错误: ${error.message}`;
+            }
+        }
+
+        async function testCreateContainer() {
+            const planId = document.getElementById('createPlanId').value;
+            const containerCode = document.getElementById('containerCode').value;
+            const containerName = document.getElementById('containerName').value;
+            const resultDiv = document.getElementById('createResult');
+            
+            if (!planId || !containerCode) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '请输入方案ID和容器编码';
+                return;
+            }
+            
+            try {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = '正在创建容器...';
+                
+                const containerData = {
+                    plan_id: parseInt(planId),
+                    container_code: containerCode,
+                    container_name: containerName || `容器_${containerCode}`
+                };
+                
+                const { response, data } = await makeRequest(`${API_BASE}/containers/`, {
+                    method: 'POST',
+                    body: JSON.stringify(containerData)
+                });
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success-result';
+                    resultDiv.textContent = `容器创建成功:\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `创建容器失败: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `创建容器错误: ${error.message}`;
+            }
+        }
+
+        async function checkDatabase() {
+            const resultDiv = document.getElementById('dbResult');
+            
+            try {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = '正在检查数据库状态...';
+                
+                // 检查API健康状态
+                const { response: healthResponse, data: healthData } = await makeRequest('/health');
+                
+                resultDiv.textContent = `数据库健康检查:\n${JSON.stringify(healthData, null, 2)}`;
+                
+                // 检查装箱方案
+                const { response: plansResponse, data: plansData } = await makeRequest(`${API_BASE}/packing-plans/`);
+                resultDiv.textContent += `\n\n装箱方案数据:\n${JSON.stringify(plansData, null, 2)}`;
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `数据库检查错误: ${error.message}`;
+            }
+        }
+
+        async function getAllContainers() {
+            const resultDiv = document.getElementById('dbResult');
+            
+            try {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = '正在获取所有容器 (调试模式)...';
+                
+                const { response, data } = await makeRequest(`${API_BASE}/containers/`);
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success-result';
+                    resultDiv.textContent = `所有容器数据:\n${JSON.stringify(data, null, 2)}`;
+                    
+                    if (Array.isArray(data)) {
+                        resultDiv.textContent += `\n\n容器总数: ${data.length}`;
+                        if (data.length > 0) {
+                            const planIds = [...new Set(data.map(c => c.plan_id))];
+                            resultDiv.textContent += `\n涉及的方案ID: ${planIds.join(', ')}`;
+                        }
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `获取容器失败: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `获取容器错误: ${error.message}`;
+            }
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成，容器API调试工具已就绪');
+            
+            // 自动填充方案ID选择器
+            document.getElementById('planSelect').addEventListener('change', function() {
+                const selectedPlanId = this.value;
+                if (selectedPlanId) {
+                    document.getElementById('planId').value = selectedPlanId;
+                    document.getElementById('createPlanId').value = selectedPlanId;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
